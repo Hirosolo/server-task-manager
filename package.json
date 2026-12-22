@@ -1,0 +1,8 @@
+{
+  "name": "server-controller",
+  "version": "1.0.0",
+  "private": true,
+  "description": "See which dev servers are running on this PC and stop, restart or start them.",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
