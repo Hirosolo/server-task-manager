@@ -211,3 +211,14 @@ dl.kv .mono,.mono{font-family:var(--mono);font-size:.8125rem}
 
 .d-title.fl{display:flex;overflow:hidden;block-size:1.1em;line-height:1.1em;white-space:pre}
 .d-title{color:var(--white)}
+
+/* Lusion-style reveal: rows grow into place as they scroll into view. Tied to scroll position,
+   so it runs backwards when you scroll back and a list refresh never replays it. */
+@media (prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()){
+    #running>.row:not(.leaving),#stopped>.row:not(.leaving){animation:grow linear both;animation-timeline:view();animation-range:entry 0% cover 26%;transform-origin:50% 0}
+    @keyframes grow{from{scale:.86;opacity:.15}to{scale:1;opacity:1}}
+  }
+}
+
+:root{color-scheme:dark}

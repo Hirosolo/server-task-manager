@@ -26,7 +26,7 @@ function unwrapCmd(cmd) {
   if (!m) return cmd;
   let inner = m[2].trim();
   const quotes = (inner.match(/"/g) || []).length;
-  if (inner.length > 1 && inner.startsWith('"') && inner.endsWith('"') && (/\/s\b/i.test(m[1]) || quotes > 2)) inner = inner.slice(1, -1);
+  if (inner.length > 1 && inner.startsWith('"') && inner.endsWith('"') && (/\/s\b/i.test(m[1]) || quotes > 2 || !/\.(exe|cmd|bat|com)"$/i.test(inner))) inner = inner.slice(1, -1);
   return inner.trim();
 }
 
@@ -71,7 +71,7 @@ function prettyCommand(cmd, dir) {
 
 const CLI_SCRIPTS = { 'npm-cli.js': 'npm', 'npx-cli.js': 'npx', 'pnpm.cjs': 'pnpm', 'pnpm.js': 'pnpm', 'yarn.js': 'yarn', 'yarn.cjs': 'yarn' };
 // Servers we launched carry a log redirect; drop it so their identity matches the original command.
-const stripRedirect = (cmd) => unwrapCmd(cmd || '').replace(/\s*>>\s*"[^"]*[\\/]ServerControler[\\/]data[\\/]logs[\\/][^"]*"\s*2>&1\s*$/i, '').trim();
+const stripRedirect = (cmd) => unwrapCmd(cmd || '').replace(/\s*>>\s*"[^"]*[\\/]logs[\\/][0-9a-f]{10}\.log"\s*2>&1\s*$/i, '').trim();
 
 // The same command can be written many ways (quoting, spacing, full path or not, via cmd.exe or not).
 // A server's identity is its folder plus what the command means, so a restart keeps the same row.

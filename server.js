@@ -19,7 +19,7 @@ execFile('where', ['code'], { windowsHide: true }, (err, out) => {
   }
 });
 
-const LOGDIR = path.join(__dirname, 'data', 'logs');
+const LOGDIR = require('./src/paths').LOGS;
 const tailFile = (f, n = 40) => { try { return fs.readFileSync(f, 'utf8').trim().split(/\r?\n/).slice(-n).join('\n'); } catch (_) { return ''; } };
 const findItem = (snap, id) => [...snap.running, ...snap.stopped].find((x) => x.id === id);
 

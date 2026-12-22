@@ -280,7 +280,7 @@ function render(from) {
   if (!armed) sa.textContent = 'Stop all';
   const dn = $('#docker-note');
   dn.hidden = data.docker.available;
-  if (!data.docker.available) dn.textContent = 'Docker isn’t reachable, so containers aren’t listed. Start Docker Desktop to include them. Servers on this PC are unaffected.';
+  if (!data.docker.available) dn.textContent = 'Docker is offline';
   tickUptimes();
   document.body.classList.toggle('filtering', !!query);
   play(before);
@@ -388,8 +388,9 @@ async function refresh(fresh) {
 }
 function schedule() {
   clearTimeout(timer);
-  timer = setTimeout(async () => { if (!document.hidden) await refresh(); schedule(); }, 3000);
+  timer = setTimeout(async () => { if (!document.hidden) await refresh(); schedule(); }, document.hasFocus() ? 4000 : 15000);
 }
+addEventListener('focus', async () => { await refresh(); schedule(); });
 const invalidate = (id) => { const r = rows.get(id); if (r) r.sig = ''; drawerSig = ''; };
 
 async function act(id, verb, quiet) {

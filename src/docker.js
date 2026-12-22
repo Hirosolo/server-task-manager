@@ -40,7 +40,7 @@ function branchFor(dir) {
 let stats = new Map(), statsAt = 0, statsBusy = false;
 const UNITS = { b: 1, kb: 1e3, mb: 1e6, gb: 1e9, kib: 1024, mib: 1024 ** 2, gib: 1024 ** 3 };
 function refreshStats() {
-  if (statsBusy || Date.now() - statsAt < 4000) return;
+  if (statsBusy || Date.now() - statsAt < 10000) return;
   statsBusy = true;
   run(['stats', '--no-stream', '--format', '{{json .}}'], 15000).then((out) => {
     const next = new Map();
@@ -69,10 +69,12 @@ async function inspect(names) {
   return info;
 }
 
+let down = null;
 async function listContainers() {
   let out;
-  try { out = await run(['ps', '-a', '--no-trunc', '--format', '{{json .}}']); }
-  catch (e) { return { available: false, error: e.message, items: [] }; }
+  if (down && Date.now() - down.at < 30000) return down.result;   // Docker not running: don't keep asking
+  try { out = await run(['ps', '-a', '--no-trunc', '--format', '{{json .}}']); down = null; }
+  catch (e) { down = { at: Date.now(), result: { available: false, error: e.message, items: [] } }; return down.result; }
   const items = out.split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (_) { return null; } }).filter(Boolean).map((c) => {
     const labels = parseLabels(c.Labels);
     const project = labels['com.docker.compose.project'];
@@ -89,7 +91,7 @@ async function listContainers() {
   });
   const info = await inspect(items.map((c) => c.container));
   if (items.some((c) => c.status === 'running')) refreshStats();
-  const fresh = Date.now() - statsAt < 20000;
+  const fresh = Date.now() - statsAt < 40000;
   for (const c of items) {
     const i = info.get(c.container);
     if (c.status === 'running') {

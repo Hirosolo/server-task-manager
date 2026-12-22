@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const { startedWith, gitBranch, serverId } = require('./model');
 const prefs = require('./prefs');
-const FILE = path.join(__dirname, '..', 'data', 'registry.json');
+const FILE = path.join(require('./paths').DATA, 'registry.json');
 const MAX = 40, TTL = 30 * 24 * 3600 * 1000;
 
 let cache = null;

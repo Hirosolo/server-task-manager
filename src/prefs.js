@@ -2,7 +2,7 @@
 // Small local preferences: pinned projects and the hand-arranged order. Stored in data/prefs.json.
 const fs = require('fs');
 const path = require('path');
-const FILE = path.join(__dirname, '..', 'data', 'prefs.json');
+const FILE = path.join(require('./paths').DATA, 'prefs.json');
 let cache = null;
 const load = () => cache || (cache = (() => { try { return JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch (_) { return { pins: [] }; } })());
 const save = () => { fs.mkdirSync(path.dirname(FILE), { recursive: true }); fs.writeFileSync(FILE, JSON.stringify(cache, null, 1)); };

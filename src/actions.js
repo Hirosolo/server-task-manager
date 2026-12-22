@@ -9,7 +9,7 @@ const registry = require('./registry');
 const failures = require('./failures');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const LOGDIR = path.join(__dirname, '..', 'data', 'logs');
+const LOGDIR = require('./paths').LOGS;
 
 const children = new Map();   // id -> {intentional}: servers this app started
 

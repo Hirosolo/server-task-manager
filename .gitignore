@@ -1,2 +1,7 @@
 data/
 node_modules/
+dist/
+desktop/lib/
+# development only, kept on this PC
+test/
+.designflow/
