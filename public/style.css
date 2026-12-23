@@ -222,3 +222,20 @@ dl.kv .mono,.mono{font-family:var(--mono);font-size:.8125rem}
 }
 
 :root{color-scheme:dark}
+
+#docker-note{justify-content:flex-end}
+
+/* Light mode: same Dennis palette, inverted. --white is the ink colour here. */
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#fff; --dark:#f1f2f3; --dark-2:#e9eaeb; --white:#1c1d20; --light:#393b3f; --gray:#5c6063; --blue-2:#3446c4;
+  --line:rgb(28 29 32 / .13); --red:#c0272d; --amber:#8a5a00; --green:#1f8a50;
+}
+.pill:not(.ghost),.round:hover:not(:disabled):not(.danger),.pin-btn[aria-pressed="true"]{color:#fff}
+[data-theme="light"] .pill.ghost:hover:not(:disabled){background:#dcdee0}
+[data-theme="light"] .dim .row{filter:opacity(.8)}
+[data-theme="light"] .dim .row:hover,[data-theme="light"] .dim .row:focus-within,[data-theme="light"] .dim .row.failed{filter:none}
+[data-theme="light"] .sorting .row.dragging{box-shadow:0 14px 34px rgb(28 29 32 / .16)}
+[data-theme="light"] .toast{box-shadow:0 12px 36px rgb(28 29 32 / .16),inset 0 0 0 1px var(--line)}
+.theme-icon{display:none}
+:root[data-theme="dark"] .theme-icon.sun,:root[data-theme="light"] .theme-icon.moon{display:block}

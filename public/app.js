@@ -465,5 +465,4 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 setInterval(tickUptimes, 1000);
-flip($('#title'), 'Servers');
 refresh().then(schedule);

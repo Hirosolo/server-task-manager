@@ -99,6 +99,13 @@ static class App
                 await web.EnsureCoreWebView2Async(env);
                 web.CoreWebView2.Settings.AreDevToolsEnabled = false;
                 web.CoreWebView2.Settings.IsStatusBarEnabled = false;
+                // The page says which theme it is in; match the title bar and background.
+                web.CoreWebView2.WebMessageReceived += delegate(object s, CoreWebView2WebMessageReceivedEventArgs e)
+                {
+                    bool light = e.TryGetWebMessageAsString() == "light";
+                    int on = light ? 0 : 1; DwmSetWindowAttribute(form.Handle, 20, ref on, 4);
+                    form.BackColor = web.DefaultBackgroundColor = light ? Color.White : dark;
+                };
                 // "View" and port links open in the normal browser.
                 web.CoreWebView2.NewWindowRequested += delegate(object s, CoreWebView2NewWindowRequestedEventArgs e) { e.Handled = true; OpenOutside(e.Uri); };
                 web.CoreWebView2.NavigationStarting += delegate(object s, CoreWebView2NavigationStartingEventArgs e)

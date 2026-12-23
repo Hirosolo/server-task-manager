@@ -85,7 +85,7 @@ No build needed. Double-click `start.cmd`, or run `node server.js` and open http
 | Drag handle | Rearranges rows. With the keyboard, focus it and press the up or down arrow. |
 | Stop all | Appears when two or more local servers run. Click twice to confirm. |
 
-Press `/` to search and `Esc` to clear.
+Press `/` to search and `Esc` to clear. The sun or moon button switches between dark and light mode.
 
 **Status** is Running, Stopped or Failed. *Failed* only covers servers started from this app.
 
