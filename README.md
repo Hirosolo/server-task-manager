@@ -68,6 +68,7 @@ No build needed. Double-click `start.cmd`, or run `node server.js` and open http
 
 - One list for `npm`, `pnpm`, `npx`, Yarn, Bun, Node and Python servers, and Docker containers.
 - **One row per server**, not per process. It keeps its row across restarts.
+- **Add a server by hand** with its folder and start command, for one the list has not seen yet. It stays until you forget it.
 - The same fields on every row: status, folder, Git branch, what started it, port, uptime, memory and CPU, and who can reach it.
 - View, Restart, Stop or Start, and Pin on every row.
 - Search by name, port or branch, and drag rows into the order you want.
@@ -84,8 +85,21 @@ No build needed. Double-click `start.cmd`, or run `node server.js` and open http
 | Pin | Keeps the server at the top |
 | Drag handle | Rearranges rows. With the keyboard, focus it and press the up or down arrow. |
 | Stop all | Appears when two or more local servers run. Click twice to confirm. |
+| Add server | Adds a server by hand. See below. |
 
 Press `/` to search and `Esc` to clear. The sun or moon button switches between dark and light mode.
+
+A thin bar on the right edge shows how far you have scrolled, in place of the usual scrollbar.
+
+### Add a server by hand
+
+A server you start in a terminal appears on its own. To add one before it has ever run:
+
+1. Click **Add server**.
+2. Enter the project folder (in the Windows app you can use **Browse**) and the start command, for example `npm run dev`. Port and name are optional.
+3. Click **Add to list**. It appears under Stopped, ready to **Start**.
+
+It stays in the list until you open its details and choose **Forget this server**. The command runs as you typed it, so only add commands you trust.
 
 **Status** is Running, Stopped or Failed. *Failed* only covers servers started from this app.
 

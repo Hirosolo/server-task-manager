@@ -209,6 +209,29 @@ dl.kv .mono,.mono{font-family:var(--mono);font-size:.8125rem}
 }
 @media (prefers-contrast:more){:root{--gray:#c3c6c7;--line:rgb(255 255 255 / .4)}.dim .row{filter:none;opacity:.8}.dimmer .row{filter:none;opacity:.7}}
 
+/* Add server form */
+#add-form{display:grid;gap:18px;margin-block-start:26px;justify-items:start}
+#add-form .f,#add-form .pick{display:grid;gap:4px;inline-size:100%}
+#add-form .pick{grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
+#add-form .f>span{font-size:.75rem;color:var(--gray)}
+#add-form input{inline-size:100%;min-block-size:44px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--white);font:450 .9375rem var(--font);padding:0 2px;transition:border-color .4s var(--io)}
+#add-form input.mono{font:400 .875rem var(--mono)}
+#add-form input::placeholder{color:var(--gray);opacity:.6}
+#add-form input:focus{outline:0;border-color:var(--blue-2)}
+.form-err{margin:0;color:var(--red);font-size:.875rem}
+
+/* Add server: a plain outlined button, no motion */
+#add{display:inline-flex;align-items:center;gap:8px;flex:none;min-block-size:48px;padding:0 20px 0 16px;border:1px solid color-mix(in srgb,var(--white) 28%,transparent);border-radius:99px;background:none;color:var(--white);font-weight:600;font-size:.9375rem;white-space:nowrap}
+#add:hover{border-color:var(--white)}
+#add svg{inline-size:16px;block-size:16px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round}
+.tools{flex-wrap:wrap}
+
+/* No native scrollbar; a short bar on the right shows how far down you are */
+html,.d-inner{scrollbar-width:none}
+html::-webkit-scrollbar,.d-inner::-webkit-scrollbar{display:none}
+.progress{position:fixed;inset-inline-end:8px;inset-block-start:50%;translate:0 -50%;inline-size:3px;block-size:120px;border-radius:99px;background:var(--line);overflow:hidden;pointer-events:none;z-index:20}
+.progress i{display:block;block-size:100%;background:var(--blue);transform-origin:top;transform:scaleY(0)}
+
 .d-title.fl{display:flex;overflow:hidden;block-size:1.1em;line-height:1.1em;white-space:pre}
 .d-title{color:var(--white)}
 

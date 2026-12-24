@@ -102,7 +102,9 @@ static class App
                 // The page says which theme it is in; match the title bar and background.
                 web.CoreWebView2.WebMessageReceived += delegate(object s, CoreWebView2WebMessageReceivedEventArgs e)
                 {
-                    bool light = e.TryGetWebMessageAsString() == "light";
+                    string msg = e.TryGetWebMessageAsString();
+                    if (msg == "pick-folder") { form.BeginInvoke(new Action(delegate { PickFolder(form, web); })); return; }
+                    bool light = msg == "light";
                     int on = light ? 0 : 1; DwmSetWindowAttribute(form.Handle, 20, ref on, 4);
                     form.BackColor = web.DefaultBackgroundColor = light ? Color.White : dark;
                 };
@@ -117,6 +119,12 @@ static class App
             catch (Exception ex) { Fail(ex.Message); form.Close(); }
         };
         return form;
+    }
+
+    static void PickFolder(Form owner, WebView2 web)
+    {
+        using (var d = new FolderBrowserDialog { Description = "Choose the project folder", ShowNewFolderButton = false })
+            if (d.ShowDialog(owner) == DialogResult.OK) web.CoreWebView2.PostWebMessageAsString("folder:" + d.SelectedPath);
     }
 
     static void OpenOutside(string uri)

@@ -336,7 +336,7 @@ function drawerHtml(it) {
 }
 function renderDrawer() {
   const body = $('#d-body');
-  if (!drawerId) return;
+  if (!drawerId || drawerId === ADD) return;
   const it = find(drawerId);
   if (!it) { closeDrawer(); return; }
   const sig = JSON.stringify([stable(it), Math.round((it.memBytes || 0) / 2e7), pending.get(it.id), detailsCache.get(it.id)?.at]);
@@ -355,6 +355,10 @@ async function loadDetails(id, force) {
   renderDrawer();
 }
 let lastFocus = null;
+function showDrawer(focus) {
+  $('#drawer').setAttribute('aria-hidden', 'false');
+  requestAnimationFrame(() => requestAnimationFrame(() => { document.body.classList.add('open', 'locked'); $(focus).focus({ preventScroll: true }); }));
+}
 function openDrawer(id) {
   const it = find(id); if (!it) return;
   lastFocus = document.activeElement;
@@ -362,8 +366,7 @@ function openDrawer(id) {
   $('#d-body').innerHTML = '';
   const inner = $('#d-body'); inner.className = 'd-inner'; // body is the scroller
   renderDrawer();
-  $('#drawer').setAttribute('aria-hidden', 'false');
-  requestAnimationFrame(() => requestAnimationFrame(() => { document.body.classList.add('open', 'locked'); $('#drawer').focus({ preventScroll: true }); }));
+  showDrawer('#drawer');
   loadDetails(id);
   const t = $('#d-title'); if (t) flip(t, labelOf(it));
 }
@@ -374,6 +377,47 @@ function closeDrawer() {
   $('#drawer').setAttribute('aria-hidden', 'true');
   if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
 }
+
+/* ---------- add by hand ---------- */
+const ADD = '+add';
+const host = window.chrome?.webview;   // the Windows app can open a folder picker; a browser cannot give a full path
+function addHtml() {
+  const input = (name, label, hint, extra = '') => `<label class="f"><span>${label}</span><input name="${name}" type="text" autocomplete="off" spellcheck="false" placeholder="${hint}" ${extra}></label>`;
+  return `<div><div class="d-kicker">By hand</div><h2 class="d-title" id="d-title">Add server</h2></div>
+    <form id="add-form" novalidate>
+      <div class="pick">${input('folder', 'Project folder', 'C:\\code\\my-site', 'class="mono"')}${host ? '<button type="button" class="pill ghost" id="browse">Browse</button>' : ''}</div>
+      ${input('command', 'Start command', 'npm run dev', 'class="mono"')}
+      ${input('port', 'Port (optional)', '3000', 'inputmode="numeric"')}
+      ${input('name', 'Name (optional)', 'Folder name')}
+      <p class="form-err" role="alert" hidden></p>
+      <button type="submit" class="pill">Add to list</button>
+      <p class="hint">It appears under Stopped, ready to start. If it is already running, its row is kept.</p>
+    </form>`;
+}
+function openAdd() {
+  lastFocus = document.activeElement;
+  drawerId = ADD; drawerSig = '';
+  $('#d-body').innerHTML = addHtml();
+  showDrawer('#add-form input');
+}
+$('#add').addEventListener('click', openAdd);
+document.addEventListener('click', (e) => { if (e.target.id === 'browse') host.postMessage('pick-folder'); });
+host?.addEventListener('message', (e) => {
+  const input = $('#add-form [name=folder]');
+  if (input && String(e.data).startsWith('folder:')) input.value = String(e.data).slice(7);
+});
+document.addEventListener('submit', async (e) => {
+  if (e.target.id !== 'add-form') return;
+  e.preventDefault();
+  const form = e.target, b = form.querySelector('[type=submit]'), err = form.querySelector('.form-err');
+  b.disabled = true; err.hidden = true;
+  try {
+    const r = await api('/api/add', { method: 'POST', headers: { 'X-Controller': '1', 'content-type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+    if (form.isConnected) closeDrawer();
+    await refresh(true);
+    toast(r.running ? 'Already running, so its row is kept' : `${labelOf(find(r.id))} added`, r.running ? null : { label: 'Start', run: () => act(r.id, 'start') });
+  } catch (x) { err.textContent = x.message; err.hidden = false; b.disabled = false; }
+});
 
 /* ---------- data ---------- */
 async function refresh(fresh) {
@@ -456,7 +500,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { if (drawerId) return closeDrawer(); if (document.activeElement === $('#q')) { $('#q').value = ''; paintQ(); filterTo(''); $('#q').blur(); } }
   if (e.key === '/' && !drawerId && document.activeElement !== $('#q') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); $('#q').focus(); }
   if (e.key === 'Tab' && drawerId) {   // keep focus inside the open drawer
-    const f = [...$('#drawer').querySelectorAll('button:not(:disabled),a[href]')].filter((x) => x.offsetParent !== null);
+    const f = [...$('#drawer').querySelectorAll('button:not(:disabled),a[href],input')].filter((x) => x.offsetParent !== null);
     if (!f.length) return;
     const first = f[0], last = f[f.length - 1];
     if (e.shiftKey && (document.activeElement === first || document.activeElement === $('#drawer'))) { e.preventDefault(); last.focus(); }
@@ -465,4 +509,13 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 setInterval(tickUptimes, 1000);
+/* ---------- scroll progress (replaces the native scrollbar) ---------- */
+function paintProgress() {
+  const max = document.documentElement.scrollHeight - innerHeight, bar = $('#progress');
+  bar.hidden = max <= 1;
+  if (!bar.hidden) bar.firstElementChild.style.transform = `scaleY(${Math.min(1, Math.max(0, scrollY / max))})`;
+}
+addEventListener('scroll', paintProgress, { passive: true });
+addEventListener('resize', paintProgress);
+new ResizeObserver(paintProgress).observe(document.body);   // the page grows and shrinks as servers come and go
 refresh().then(schedule);

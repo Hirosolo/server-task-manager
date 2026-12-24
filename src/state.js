@@ -14,6 +14,7 @@ async function compute() {
   const [raw, dk] = await Promise.all([scanRaw(), docker.listContainers()]);
   const built = buildServers(raw, process.pid);
   registry.remember(built.servers);
+  for (const sv of built.servers) sv.name = registry.get(sv.id)?.customName || sv.name;
   const dockerPorts = new Set(dk.items.flatMap((c) => c.ports.map((p) => p.port)));
   const others = built.others.filter((o) => !o.ports.every((p) => dockerPorts.has(p.port)));
   const runningIds = new Set(built.servers.map((s) => s.id.split('-')[0]));

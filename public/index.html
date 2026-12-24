@@ -23,6 +23,7 @@
         <span class="sbox"><span class="qghost" id="ghost" aria-hidden="true"></span><input id="q" type="text" role="searchbox" placeholder="Filter by project, port or branch" autocomplete="off" spellcheck="false" aria-keyshortcuts="/"><button type="button" class="sclear" id="sclear" aria-label="Clear filter" hidden>&times;</button><span class="sline" aria-hidden="true"></span></span>
       </label>
       <button class="text-btn" id="stopall" type="button" hidden></button>
+      <button id="add" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add server</button>
       <button class="round" id="theme" type="button">
         <svg class="theme-icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg>
         <svg class="theme-icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
@@ -59,6 +60,7 @@
   </section>
 </main>
 
+<div class="progress" id="progress" aria-hidden="true" hidden><i></i></div>
 <div class="back" id="back"></div>
 <aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="d-title" role="dialog" aria-modal="true" tabindex="-1">
   <div class="dome" aria-hidden="true"><div></div></div>

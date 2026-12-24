@@ -8,6 +8,7 @@ const { execFile, spawn } = require('child_process');
 const { probePort } = require('./src/probe');
 const prefs = require('./src/prefs');
 const docker = require('./src/docker');
+const registry = require('./src/registry');
 
 // VS Code, if installed: `where code` -> ...\bin\code.cmd -> ...\Code.exe
 let EDITOR = null;
@@ -80,6 +81,19 @@ async function handle(req, res) {
     prefs.setOrder(ids);
     await snapshot({ fresh: true });
     return json(res, 200, { ok: true });
+  }
+
+  if (url.pathname === '/api/add' && req.method === 'POST') {
+    if (req.headers['x-controller'] !== '1') return json(res, 403, { error: 'Missing header' });
+    if (req.headers.origin && !allowedHosts.has(new URL(req.headers.origin).host)) return json(res, 403, { error: 'Forbidden origin' });
+    let body;
+    try { body = JSON.parse(await readBody(req)); } catch (_) {}
+    if (!body || typeof body !== 'object') return json(res, 400, { error: 'Bad request' });
+    try {
+      const added = registry.add(body);
+      const snap = await snapshot({ fresh: true });
+      return json(res, 200, { ...added, running: snap.running.some((x) => x.id === added.id) });
+    } catch (e) { return json(res, e.status || 500, { error: e.message }); }
   }
 
   const d = /^\/api\/servers\/([^/]+)\/details$/.exec(url.pathname);

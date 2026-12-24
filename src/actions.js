@@ -93,9 +93,9 @@ async function startServer(id, skipCheck) {
   let n = 0;
   await waitUntil(async () => {
     if (h.wasExited() !== null && h.wasExited() !== 0) return true;
-    if (ports.length && await anyOpen(ports)) return true;
-    // Port may differ from last time: fall back to a full scan now and then.
-    return (++n % 6 === 0) && (await snapshot({ fresh: true })).running.some((x) => x.id === id);
+    // An open port could be someone else's, so the scan has the last word; also scan now and then in case the port changed.
+    if (!((ports.length && await anyOpen(ports)) || ++n % 6 === 0)) return false;
+    return (await snapshot({ fresh: true })).running.some((x) => x.id === id);
   }, 30000, 400);
   const now = (await snapshot({ fresh: true })).running.some((x) => x.id === id);
   if (!now) {
